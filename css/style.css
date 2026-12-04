@@ -1,0 +1,54 @@
+* { box-sizing: border-box; }
+body { font-family: Arial, 'Noto Sans Sinhala', 'Iskoola Pota', sans-serif; background:#eef3f8; margin:0; color:#222; }
+header { background:#1a4d7a; color:#fff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+header h1 { font-size:17px; margin:0; }
+.hright { display:flex; align-items:center; gap:10px; }
+#clock { font-size:15px; font-weight:bold; }
+.lang { display:flex; border:1px solid rgba(255,255,255,.6); border-radius:16px; overflow:hidden; }
+.lang button { background:none; border:none; color:#fff; padding:5px 10px; font-size:13px; cursor:pointer; }
+.lang button.on { background:#fff; color:#1a4d7a; font-weight:bold; }
+nav { background:#fff; display:flex; overflow-x:auto; gap:4px; padding:6px; box-shadow:0 1px 4px rgba(0,0,0,.08); position:sticky; top:0; z-index:1000; }
+nav button { flex:0 0 auto; border:none; background:#eef3f8; color:#1a4d7a; padding:10px 14px; border-radius:20px; font-size:14px; font-weight:bold; cursor:pointer; }
+nav button.active { background:#1a4d7a; color:#fff; }
+main { max-width:900px; margin:16px auto; padding:0 12px 40px; }
+.card { background:#fff; border-radius:14px; padding:18px; box-shadow:0 2px 8px rgba(0,0,0,.07); margin-bottom:14px; }
+.center { text-align:center; }
+h2 { color:#1a4d7a; margin:0 0 12px; font-size:20px; }
+h3 { color:#1a4d7a; margin:18px 0 8px; font-size:16px; }
+.big { width:100%; padding:18px; font-size:20px; font-weight:bold; border:none; border-radius:12px; color:#fff; margin-bottom:12px; cursor:pointer; }
+.green { background:#2e8b57; } .red { background:#c0392b; } .blue { background:#1a4d7a; } .grey { background:#666; }
+.btn { padding:10px 14px; font-size:15px; font-weight:bold; border:none; border-radius:10px; color:#fff; cursor:pointer; }
+.btn.sm { padding:6px 10px; font-size:13px; }
+.btn.full { width:100%; margin-top:12px; }
+button:disabled { opacity:.5; }
+.link { background:none; border:none; color:#1a4d7a; text-decoration:underline; font-size:14px; cursor:pointer; margin-top:6px; }
+label { display:block; font-size:14px; color:#555; margin:10px 0 4px; }
+label.check { display:flex; gap:8px; align-items:center; }
+label.check input { width:auto; }
+input, select, textarea { width:100%; padding:11px; font-size:16px; border:1px solid #ccc; border-radius:9px; font-family:inherit; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(90px,1fr)); gap:8px; margin:12px 0; }
+.tile { background:#eef3f8; border-radius:10px; padding:10px; text-align:center; }
+.tile b { display:block; font-size:22px; color:#1a4d7a; }
+.tile span { font-size:12px; color:#555; }
+.tablewrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th, td { border-bottom:1px solid #eee; padding:8px 6px; text-align:left; white-space:nowrap; }
+th { background:#f5f8fb; color:#1a4d7a; }
+td select { padding:6px; font-size:13px; min-width:90px; }
+td.mine { background:#eef3f8; }
+.tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; font-weight:bold; }
+.s-present, .l-Approved { background:#e3f5ea; color:#2e8b57; }
+.s-late, .s-notyet, .l-Pending { background:#fff4d6; color:#a06b00; }
+.s-absent, .l-Rejected { background:#fde4e1; color:#c0392b; }
+.s-leave { background:#e6eefc; color:#2b5cb8; }
+.s-off, .s-none, .l-Cancelled { background:#eee; color:#666; }
+.redtxt { color:#c0392b; }
+.clickrow { cursor:pointer; }
+.muted { color:#777; font-size:13px; }
+.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.item { border:1px solid #eee; border-radius:10px; padding:12px; margin-bottom:10px; }
+#map { height:320px; border-radius:12px; margin:8px 0; }
+#msg { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); max-width:92%; padding:12px 18px; border-radius:10px; font-size:15px; color:#fff; z-index:2000; display:none; box-shadow:0 4px 14px rgba(0,0,0,.2); }
+#msg.ok { background:#2e8b57; display:block; } #msg.err { background:#c0392b; display:block; } #msg.info { background:#333; display:block; }
+.hide { display:none !important; }

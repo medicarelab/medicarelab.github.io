@@ -1,4 +1,6 @@
-// ===== Month View page (NEW MODULE): all staff, every day of the selected month =====
+// ===== Month View page: all staff, every day of the selected month =====
+// v8: shows every IN–OUT session of a day
+function mvSess(ss) { return (ss || []).map(s => (s.in ? s.in.slice(0, 5) : '?') + '–' + (s.out ? s.out.slice(0, 5) : '…')).join(', '); }
 const MonthView = {
   month: null, data: null,
 
@@ -36,7 +38,7 @@ const MonthView = {
   info(ri, d) {
     const r = MonthView.data.rows[ri], c = r.cells[d];
     show(r.name + ' · ' + d + ' · ' + t('st_' + c.s) + (c.lt ? ' (' + c.lt + ')' : '') + (c.shift ? ' · ' + c.shift : '') +
-      (c.in ? ' · IN ' + c.in.slice(0, 5) : '') + (c.out ? ' · OUT ' + c.out.slice(0, 5) : '') + (c.h ? ' · ' + c.h + 'h' : '') +
+      (c.ss && c.ss.length ? ' · ' + mvSess(c.ss) : '') + (c.h ? ' · ' + c.h + 'h' : '') +
       (c.late ? ' · +' + c.late + 'm' : ''), 'info');
   },
 

@@ -1,5 +1,6 @@
 // ===== core.js — Login, menu, page system, API calls, helpers =====
 // v10: tabs follow Admin > Access settings
+// v11: lab name / logo from Admin > Settings > Lab details
 // To add a new page: create js/pages/yourpage.js that calls registerPage({...}),
 // then add one <script> line for it in index.html.
 
@@ -58,6 +59,19 @@ function api(action, data) {
     });
 }
 
+/* ---------- Lab name & logo (branding) ---------- */
+let BRAND = (function () { try { return JSON.parse(localStorage.getItem('brand') || 'null'); } catch (e) { return null; } })();
+function appName() { return (BRAND && BRAND.name) || t('appTitle'); }
+function setBrand(b) {
+  BRAND = b;
+  try { localStorage.setItem('brand', JSON.stringify(b)); } catch (e) { }
+  renderStatic();
+}
+function loadBranding() {
+  fetch(APP_CONFIG.API_URL + '?action=branding').then(r => r.json())
+    .then(b => { if (b && b.ok) setBrand(b); }).catch(() => { });
+}
+
 /* ---------- Language ---------- */
 function setLang(l) {
   LANG = l;
@@ -68,8 +82,14 @@ function setLang(l) {
 }
 
 function renderStatic() {
-  document.title = t('appTitle');
-  $('appTitle').textContent = '🧪 ' + t('appTitle');
+  const logo = BRAND && BRAND.logo;
+  document.title = appName();
+  $('appTitle').innerHTML = (logo ? '<img src="' + logo + '" alt="" class="hlogo">' : '🧪 ') + esc(appName());
+  let lb = $('loginBrand');
+  if (!lb) { lb = document.createElement('div'); lb.id = 'loginBrand'; $('loginBox').insertBefore(lb, $('loginBox').firstChild); }
+  lb.innerHTML = (logo ? '<img src="' + logo + '" alt="" class="llogo">' : '<div style="font-size:44px">🧪</div>') +
+    '<h2 style="margin:8px 0 4px">' + esc(appName()) + '</h2>' +
+    (BRAND && (BRAND.address || BRAND.phone) ? '<div class="muted">' + esc([BRAND.address, BRAND.phone].filter(Boolean).join(' · ')) + '</div>' : '');
   $('signInPrompt').textContent = t('signInPrompt');
   $('langEn').classList.toggle('on', LANG === 'en');
   $('langSi').classList.toggle('on', LANG === 'si');
@@ -135,4 +155,11 @@ function go(id) {
 
 /* ---------- Start ---------- */
 setInterval(() => { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Colombo' }); }, 1000);
-document.addEventListener('DOMContentLoaded', renderStatic);
+document.addEventListener('DOMContentLoaded', () => {
+  const st = document.createElement('style');
+  st.textContent = '.hlogo{height:28px;max-width:80px;vertical-align:middle;margin-right:8px;border-radius:4px;background:#fff}' +
+    '.llogo{max-height:90px;max-width:200px}';
+  document.head.appendChild(st);
+  renderStatic();
+  loadBranding();
+});

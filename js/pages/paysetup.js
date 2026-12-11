@@ -12,7 +12,7 @@ const PaySetup = {
       $('pcTable').innerHTML = '<tr><th>' + t('pcCode') + '</th><th>' + t('name') + '</th><th>' + t('type') + '</th><th>EPF</th><th>' + t('pcDefault') + '</th><th></th></tr>';
       res.components.forEach(c => PaySetup.addComp(c));
       const s = res.settings;
-      ['EPF_EMP', 'EPF_ER', 'ETF_ER', 'OT_MULTIPLIER', 'OT_DIVISOR', 'NOPAY_DIVISOR', 'NOPAY_TYPES', 'COMPANY_NAME', 'COMPANY_ADDRESS']
+      ['EPF_EMP', 'EPF_ER', 'ETF_ER', 'OT_MULTIPLIER', 'OT_DIVISOR', 'NOPAY_DIVISOR', 'NOPAY_TYPES']
         .forEach(k => { $('pr_' + k).value = s[k]; });
       $('pr_ABSENT_AS_NOPAY').checked = !!s.ABSENT_AS_NOPAY;
     }).catch(() => { });
@@ -78,7 +78,7 @@ const PaySetup = {
   /* ----- rates ----- */
   saveRates() {
     const s = {};
-    ['EPF_EMP', 'EPF_ER', 'ETF_ER', 'OT_MULTIPLIER', 'OT_DIVISOR', 'NOPAY_DIVISOR', 'NOPAY_TYPES', 'COMPANY_NAME', 'COMPANY_ADDRESS']
+    ['EPF_EMP', 'EPF_ER', 'ETF_ER', 'OT_MULTIPLIER', 'OT_DIVISOR', 'NOPAY_DIVISOR', 'NOPAY_TYPES']
       .forEach(k => { s[k] = $('pr_' + k).value; });
     s.ABSENT_AS_NOPAY = $('pr_ABSENT_AS_NOPAY').checked;
     $('rtSave').disabled = true; show(t('saving'));
@@ -99,7 +99,7 @@ registerPage({
           rtTitle: '⚙️ Payroll rules', rtEpfEmp: 'EPF – employee %', rtEpfEr: 'EPF – employer %', rtEtf: 'ETF – employer %',
           rtOtMul: 'OT multiplier (e.g. 1.5)', rtOtDiv: 'OT rate = EPF salary ÷ this × multiplier', rtNpDiv: 'One no-pay day = EPF salary ÷ this',
           rtAbsent: 'Count absent days (rostered, no check-in, no leave) as no-pay', rtNpTypes: 'Unpaid leave types (comma separated)',
-          rtCompany: 'Lab name (on payslip)', rtAddress: 'Address (on payslip)', rtSave: '💾 Save rules',
+          rtCompany: 'Lab name (on payslip)', rtAddress: 'Address (on payslip)', rtSave: '💾 Save rules', rtBrandNote: 'Lab name, logo and address on the payslip come from Settings > Lab details.',
           rtWarn: 'Please confirm these rules with your accountant before the first payroll.' },
     si: { nav_paysetup: 'වැටුප් සැකසුම', spTitle: '👤 සේවක වැටුප්', spPick: 'සේවකයා', spSave: '💾 වැටුප සුරකින්න',
           spOtRate: 'පුද්ගලික පැයකට OT අනුපාතය (අවශ්‍ය නම්)', spOtAuto: 'හිස් = ස්වයංක්‍රීය',
@@ -110,7 +110,7 @@ registerPage({
           rtTitle: '⚙️ වැටුප් නීති', rtEpfEmp: 'EPF – සේවක %', rtEpfEr: 'EPF – සේවා යෝජක %', rtEtf: 'ETF – සේවා යෝජක %',
           rtOtMul: 'OT ගුණකය (උදා: 1.5)', rtOtDiv: 'OT අනුපාතය = EPF වැටුප ÷ මෙය × ගුණකය', rtNpDiv: 'එක් වැටුප් රහිත දිනයක් = EPF වැටුප ÷ මෙය',
           rtAbsent: 'නොපැමිණි දින (රොස්ටරයේ ඇති, IN නැති, නිවාඩු නැති) වැටුප් රහිත ලෙස ගණන් කරන්න', rtNpTypes: 'වැටුප් රහිත නිවාඩු වර්ග (කොමාවෙන් වෙන් කර)',
-          rtCompany: 'විද්‍යාගාරයේ නම (පත්‍රිකාවේ)', rtAddress: 'ලිපිනය (පත්‍රිකාවේ)', rtSave: '💾 නීති සුරකින්න',
+          rtCompany: 'විද්‍යාගාරයේ නම (පත්‍රිකාවේ)', rtAddress: 'ලිපිනය (පත්‍රිකාවේ)', rtSave: '💾 නීති සුරකින්න', rtBrandNote: 'වැටුප් පත්‍රිකාවේ විද්‍යාගාර නම, ලාංඡනය සහ ලිපිනය සැකසුම් > විද්‍යාගාර විස්තර වෙතින් ලැබේ.',
           rtWarn: 'පළමු වැටුප් ලේඛනයට පෙර මෙම නීති ඔබගේ ගණකාධිකාරී සමඟ තහවුරු කරගන්න.' }
   },
   html: () => `
@@ -141,8 +141,7 @@ registerPage({
       </div>
       <label class="check"><input type="checkbox" id="pr_ABSENT_AS_NOPAY"> ${esc(t('rtAbsent'))}</label>
       <label>${esc(t('rtNpTypes'))}</label><input id="pr_NOPAY_TYPES">
-      <label>${esc(t('rtCompany'))}</label><input id="pr_COMPANY_NAME">
-      <label>${esc(t('rtAddress'))}</label><input id="pr_COMPANY_ADDRESS">
+      <p class="muted">${esc(t('rtBrandNote'))}</p>
       <button class="btn blue full" id="rtSave" onclick="PaySetup.saveRates()">${esc(t('rtSave'))}</button>
     </div>`,
   load: PaySetup.load

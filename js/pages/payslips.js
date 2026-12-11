@@ -18,7 +18,9 @@ const Payslip = {
     ded += d.ded.filter(x => x.amount).map(x => row(x.name, x.amount)).join('');
     ded += (d.extraDed || []).map(x => row(x.name, x.amount)).join('');
     return '<div class="slip">' +
-      '<div class="slip-head"><b>' + esc(s.company) + '</b>' + (s.address ? '<div class="muted">' + esc(s.address) + '</div>' : '') + '</div>' +
+      '<div class="slip-head row" style="align-items:center">' + (s.logo ? '<img src="' + s.logo + '" alt="" style="max-height:56px;max-width:110px">' : '') +
+      '<div><b>' + esc(s.company) + '</b>' + (s.address ? '<div class="muted">' + esc(s.address) + '</div>' : '') +
+      ((s.phone || s.labEmail) ? '<div class="muted">' + esc([s.phone, s.labEmail].filter(Boolean).join(' · ')) + '</div>' : '') + '</div></div>' +
       '<div class="slip-title">' + esc(t('psPayslip')) + ' — ' + esc(Payslip.monthName(s.month)) + (s.status !== 'Final' ? ' <span class="tag l-Pending">' + esc(t('psDraft')) + '</span>' : '') + '</div>' +
       '<table class="slip-info"><tr><td>' + esc(t('name')) + ': <b>' + esc(s.name) + '</b></td><td class="num">' + esc(t('st_present')) + ': ' + (d.present || 0) + '</td></tr>' +
       '<tr><td class="muted">' + esc(s.email) + '</td><td class="num">' + esc(t('psNoPayDays')) + ': ' + (d.nopay ? d.nopay.days : 0) + '</td></tr></table>' +

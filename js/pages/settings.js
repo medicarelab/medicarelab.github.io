@@ -1,11 +1,61 @@
-// ===== Settings page: lab location map, shifts, leave types, late grace (Admin) =====
+// ===== Settings page: lab details (name, logo...), lab location map, shifts, leave types, late grace (Admin) =====
+// v11: Lab details card
 const Settings = {
-  map: null, marker: null, circle: null,
+  map: null, marker: null, circle: null, logo: '',
+
+  /* ----- Lab details (branding) ----- */
+  loadBrand() {
+    fetch(APP_CONFIG.API_URL + '?action=branding').then(r => r.json()).then(b => {
+      if (!b || !b.ok) return;
+      $('bName').value = b.name || ''; $('bAddress').value = b.address || '';
+      $('bPhone').value = b.phone || ''; $('bEmail').value = b.email || '';
+      Settings.logo = b.logo || ''; Settings.showLogo();
+    }).catch(() => { });
+  },
+  showLogo() {
+    $('bLogoPrev').innerHTML = Settings.logo ? '<img src="' + Settings.logo + '" style="max-height:80px;max-width:200px;border:1px solid #eee;border-radius:6px">' : '<span class="muted">-</span>';
+    $('bLogoDel').classList.toggle('hide', !Settings.logo);
+  },
+  // Makes the picture small (max 200px) so it can be saved
+  pickLogo(input) {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      const make = (max, jpeg, q) => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+        const g = c.getContext('2d');
+        if (jpeg) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+        g.drawImage(img, 0, 0, c.width, c.height);
+        return jpeg ? c.toDataURL('image/jpeg', q) : c.toDataURL('image/png');
+      };
+      let url = make(200, false);
+      if (url.length > 40000) url = make(200, true, 0.85);
+      if (url.length > 40000) url = make(140, true, 0.75);
+      if (url.length > 40000) return show(t('bTooBig'), 'err');
+      Settings.logo = url; Settings.showLogo();
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => show(t('bTooBig'), 'err');
+    img.src = URL.createObjectURL(f);
+  },
+  removeLogo() { Settings.logo = ''; Settings.showLogo(); $('bLogoFile').value = ''; },
+  saveBrand() {
+    $('bSave').disabled = true; show(t('saving'));
+    api('saveBranding', { name: $('bName').value, address: $('bAddress').value, phone: $('bPhone').value, email: $('bEmail').value, logo: Settings.logo })
+      .then(res => {
+        $('bSave').disabled = false; show(res.msg, res.ok ? 'ok' : 'err');
+        if (res.ok) setBrand({ ok: true, name: res.name, address: res.address, phone: res.phone, email: res.email, logo: res.logo });
+      }).catch(() => { $('bSave').disabled = false; });
+  },
 
   // The page is re-drawn every time, so remove the old map first
   beforeRender() { if (Settings.map) { Settings.map.remove(); Settings.map = null; } },
 
   load() {
+    Settings.loadBrand();
     show(t('loading'));
     api('config').then(res => {
       if (!res.ok) return show(res.msg, 'err');
@@ -92,7 +142,10 @@ const Settings = {
 registerPage({
   id: 'settings', order: 8, level: 3, icon: '⚙️', label: 'nav_settings',
   strings: {
-    en: { nav_settings: 'Settings', labLocation: '📍 Lab location',
+    en: { bTitle: '🏷️ Lab details', bHelp: 'Shown in the app header, on the login screen and on payslips.', bName: 'Lab name',
+          bAddress: 'Address', bPhone: 'Phone', bEmail: 'Email', bLogo: 'Logo', bChoose: 'Choose image', bRemove: 'Remove logo',
+          bSave: '💾 Save lab details', bTooBig: 'Could not use this image. Please choose another (PNG or JPG).',
+          nav_settings: 'Settings', labLocation: '📍 Lab location',
           locHelp: 'Tap the lab on the map or drag the marker. If you are inside the lab now, press the button below.',
           useMyLoc: '📍 Use my current location', radiusLabel: 'Check-in distance (metres)', saveLocation: '💾 Save location',
           locationFound: 'Location found (±{acc}m). Press "Save location" if it is right.',
@@ -101,7 +154,10 @@ registerPage({
           leaveTypes: '🌴 Leave types', typeHelp: '0 days = no limit (for example, No Pay).', leaveType: 'Leave type', daysPerYear: 'Days / year',
           addType: '+ Add leave type', lateGrace: '⏰ Late grace', graceHelp: 'Minutes after the shift start before someone is marked "Late"',
           saveSettings: '💾 Save settings', satellite: 'Satellite', mapView: 'Map' },
-    si: { nav_settings: 'සැකසුම්', labLocation: '📍 විද්‍යාගාර ස්ථානය',
+    si: { bTitle: '🏷️ විද්‍යාගාර විස්තර', bHelp: 'යෙදුමේ ශීර්ෂයේ, ලොගින් තිරයේ සහ වැටුප් පත්‍රිකාවල පෙන්වයි.', bName: 'විද්‍යාගාරයේ නම',
+          bAddress: 'ලිපිනය', bPhone: 'දුරකථන අංකය', bEmail: 'ඊමේල්', bLogo: 'ලාංඡනය', bChoose: 'රූපය තෝරන්න', bRemove: 'ලාංඡනය ඉවත් කරන්න',
+          bSave: '💾 විද්‍යාගාර විස්තර සුරකින්න', bTooBig: 'මෙම රූපය භාවිතා කළ නොහැක. වෙනත් එකක් තෝරන්න (PNG හෝ JPG).',
+          nav_settings: 'සැකසුම්', labLocation: '📍 විද්‍යාගාර ස්ථානය',
           locHelp: 'සිතියමේ විද්‍යාගාරය ඔබන්න, නැතහොත් සලකුණ ඇදගෙන යන්න. ඔබ දැන් විද්‍යාගාරය තුළ සිටී නම් පහත බොත්තම ඔබන්න.',
           useMyLoc: '📍 මා දැන් සිටින ස්ථානය ගන්න', radiusLabel: 'පැමිණීම සටහන් කළ හැකි දුර (මීටර්)', saveLocation: '💾 ස්ථානය සුරකින්න',
           locationFound: 'ස්ථානය හමු විය (±{acc}m). නිවැරදි නම් "ස්ථානය සුරකින්න" ඔබන්න.',
@@ -113,6 +169,21 @@ registerPage({
   },
   beforeRender: Settings.beforeRender,
   html: () => `
+    <div class="card">
+      <h2>${esc(t('bTitle'))}</h2>
+      <p class="muted">${esc(t('bHelp'))}</p>
+      <label>${esc(t('bName'))}</label><input id="bName" maxlength="80">
+      <label>${esc(t('bAddress'))}</label><input id="bAddress" maxlength="200">
+      <div class="grid2">
+        <div><label>${esc(t('bPhone'))}</label><input id="bPhone" type="tel" maxlength="50"></div>
+        <div><label>${esc(t('bEmail'))}</label><input id="bEmail" type="email" maxlength="100"></div>
+      </div>
+      <label>${esc(t('bLogo'))}</label>
+      <div class="row"><div id="bLogoPrev"></div>
+        <label class="btn grey sm" style="margin:0;color:#fff">${esc(t('bChoose'))}<input type="file" id="bLogoFile" accept="image/*" style="display:none" onchange="Settings.pickLogo(this)"></label>
+        <button class="btn red sm hide" id="bLogoDel" onclick="Settings.removeLogo()">${esc(t('bRemove'))}</button></div>
+      <button class="btn blue full" id="bSave" onclick="Settings.saveBrand()">${esc(t('bSave'))}</button>
+    </div>
     <div class="card">
       <h2>${esc(t('labLocation'))}</h2>
       <p class="muted">${esc(t('locHelp'))}</p>

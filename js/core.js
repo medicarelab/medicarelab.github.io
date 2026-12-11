@@ -1,4 +1,5 @@
 // ===== core.js — Login, menu, page system, API calls, helpers =====
+// v10: tabs follow Admin > Access settings
 // To add a new page: create js/pages/yourpage.js that calls registerPage({...}),
 // then add one <script> line for it in index.html.
 
@@ -87,11 +88,15 @@ function onSignIn(resp) {
   api('login').then(res => {
     if (!res.ok) { token = null; return show(res.msg, 'err'); }
     me = res;
-    $('loginBox').classList.add('hide');
-    $('nav').classList.remove('hide');
-    buildNav();
-    go('home');
-    show('');
+    // Ask which tabs this person may see (Admin > Access). Old servers without it: use role levels.
+    return api('myAccess').then(acc => { me.pages = acc && acc.ok ? acc.pages : null; }, () => { me.pages = null; })
+      .then(() => {
+        $('loginBox').classList.add('hide');
+        $('nav').classList.remove('hide');
+        buildNav();
+        go('home');
+        show('');
+      });
   }).catch(() => { });
 }
 
@@ -104,7 +109,12 @@ function logout() {
 }
 
 /* ---------- Menu + pages ---------- */
-function canSee(p) { return me && LEVEL[me.role] >= (p.level || 1); }
+function canSee(p) {
+  if (!me) return false;
+  if (p.id === 'home') return true;
+  if (Array.isArray(me.pages)) return me.pages.indexOf(p.id) >= 0;
+  return LEVEL[me.role] >= (p.level || 1);
+}
 
 function buildNav() {
   $('nav').innerHTML = PAGES.filter(canSee)

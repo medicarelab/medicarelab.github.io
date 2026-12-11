@@ -46,7 +46,6 @@ const Overtime = {
       if (res.settings) {
         $('otAdmin').classList.remove('hide');
         $('otHours').value = res.settings.MONTHLY_HOURS;
-        $('otSeeAll').checked = !!res.settings.STAFF_SEE_ALL;
       }
     }).catch(() => { });
   },
@@ -68,7 +67,7 @@ const Overtime = {
 
   saveConfig() {
     $('otCfgSave').disabled = true; show(t('saving'));
-    api('saveOTConfig', { monthlyHours: $('otHours').value, staffSeeAll: $('otSeeAll').checked })
+    api('saveOTConfig', { monthlyHours: $('otHours').value })
       .then(res => { $('otCfgSave').disabled = false; show(res.msg, res.ok ? 'ok' : 'err'); if (res.ok) Overtime.load(); })
       .catch(() => { $('otCfgSave').disabled = false; });
   }
@@ -103,7 +102,6 @@ registerPage({
     <div class="card hide" id="otAdmin">
       <h2>${esc(t('otSettings'))}</h2>
       <label>${esc(t('otHoursLbl'))}</label><input type="number" id="otHours" min="1" max="400">
-      <label class="check"><input type="checkbox" id="otSeeAll"> ${esc(t('otSeeAllLbl'))}</label>
       <button class="btn blue full" id="otCfgSave" onclick="Overtime.saveConfig()">${esc(t('otSaveCfg'))}</button>
     </div>`,
   load: Overtime.load
